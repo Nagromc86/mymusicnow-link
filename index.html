@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MyMusicNow · Tiens, écoute ça</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #7C3AED 0%, #4C1D95 100%); color: #1B1526;
+  }
+  .card {
+    background: #fff; border-radius: 22px; padding: 28px 24px; width: min(88vw, 380px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.25); text-align: center;
+  }
+  .note { font-size: 44px; line-height: 1; }
+  .from { color: #6D6580; font-size: 15px; margin: 10px 0 4px; }
+  h1 { color: #6D28D9; font-size: 24px; margin: 6px 0 2px; overflow-wrap: anywhere; }
+  .artist { color: #3B3448; font-size: 17px; margin-bottom: 22px; overflow-wrap: anywhere; }
+  a.btn {
+    display: block; background: #7C3AED; color: #fff; text-decoration: none; font-weight: 600;
+    padding: 15px; border-radius: 14px; font-size: 17px;
+  }
+  .alt { margin-top: 16px; font-size: 14px; color: #6D6580; }
+  .alt a { color: #6D28D9; }
+  .error { color: #6D6580; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="note">🎵</div>
+  <div class="from">Tiens, écoute ça</div>
+  <h1 id="title">…</h1>
+  <div class="artist" id="artist"></div>
+  <a class="btn" id="open" href="#">Ouvrir dans MyMusicNow</a>
+  <div class="alt" id="alt"></div>
+</main>
+<script>
+  // Les informations du titre sont après le « # » : elles restent sur le téléphone.
+  var query = location.hash.replace(/^#/, "");
+  var params = {};
+  query.split("&").forEach(function (p) {
+    var i = p.indexOf("=");
+    if (i > 0) { try { params[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } catch (e) {} }
+  });
+  var title = document.getElementById("title");
+  var artist = document.getElementById("artist");
+  var open = document.getElementById("open");
+  var alt = document.getElementById("alt");
+
+  if (!params.d && !params.y) {
+    title.textContent = "Lien incomplet";
+    artist.textContent = "Demandez à votre ami de renvoyer le titre.";
+    open.style.display = "none";
+  } else {
+    title.textContent = params.t || "Titre partagé";
+    artist.textContent = params.a || "";
+    document.title = (params.t || "Titre") + " · MyMusicNow";
+    var intentUrl = "intent://open?" + query + "#Intent;scheme=mymusicnow;end";
+    open.href = intentUrl;
+    // Ouverture automatique (Chrome peut l'ignorer : le bouton reste là).
+    setTimeout(function () { location.href = intentUrl; }, 300);
+
+    var elsewhere = params.d ? "https://www.deezer.com/track/" + encodeURIComponent(params.d)
+                             : "https://www.youtube.com/watch?v=" + encodeURIComponent(params.y);
+    alt.innerHTML = "Pas l'application ? ";
+    var a = document.createElement("a");
+    a.href = elsewhere;
+    a.textContent = params.d ? "Écouter sur Deezer" : "Écouter sur YouTube";
+    alt.appendChild(a);
+  }
+</script>
+</body>
+</html>
